@@ -32,6 +32,7 @@ Checklist when you touch domain/API behaviour:
 | new/changed `/api/v1/...` endpoint | `androidNet/Services/BudgetPilotApiClient.cs` |
 | new/changed validation or versioning rule | mobile pre-validation + the hint texts in both UIs |
 | new/changed build, test or release command | the Commands section below |
+| anything users can notice | a German note in `release-notes/<issue id>.md` (see Release notes below) |
 
 `androidNet` cannot be built in every environment (it needs the
 `net10.0-android36.1` workload; a plain `dotnet build` fails with `NETSDK1139`).
@@ -121,14 +122,16 @@ are built with `androidNet/build-release.ps1`, which needs the four
 `BUDGETPILOT_*` keystore environment variables (never committed) and derives the
 version from the Git commit count. `.github/workflows/play-closed-testing.yml`
 runs that script on every push to `main`, uploads the AAB to the Alpha track
-(status from repo variable `PLAY_RELEASE_STATUS`, default `completed`; the latest
-commit subject becomes the de-DE release note) and creates GitHub release
+(status from repo variable `PLAY_RELEASE_STATUS`, default `completed`; the notes
+below become the de-DE release note) and creates GitHub release
 `v1.0.<count>`. It needs repo secrets `PLAY_SERVICE_ACCOUNT_JSON`,
 `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD`,
 `SIGNING_KEY_PASSWORD`; without them it only runs the mobile tests. Promoting to
 production stays a manual Play Console step — never do it on the user's behalf
 without explicit confirmation.
 Keep `Docs/GooglePlay/PLAY_CONSOLE_CHECKLIST.md` in sync with the console.
+
+**Release notes:** Every change users can notice adds a release note in the same change: `release-notes/<issue id>.md` (for work without a ticket, a short descriptive name), one bullet per line, in German. Say what the user notices, not how it was built, and never copy the ticket text. A change users do not notice (tests, refactoring, CI) gets no file. Leave released files in place: `scripts/release-notes.ps1` publishes only the files added since the previous `v*` tag, to Google Play testers and as the GitHub release body, at most 500 characters in total.
 
 **CI/CD & auto-update:** `.github/workflows/docker.yml` builds the image on every
 push to `main` and publishes it to GHCR as `ghcr.io/diddlik/budgetpilot:latest`
